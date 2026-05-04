@@ -23,15 +23,17 @@
 % Математика
 \usepackage{amsmath,amssymb,amsthm}
 
-% Графіка
-\usepackage{graphicx}
-\graphicspath{{images/}}
-
 % Таблиці
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{caption}
 \usepackage{multirow}
+\usepackage{chngcntr}
+\counterwithin{table}{section}
+\captionsetup[table]{labelsep=endash}
+\addto\captionsukrainian{
+    \renewcommand{\tablename}{Таблиця}
+}
 
 % Посилання та гіперпосилання
 \usepackage{hyperref}
@@ -66,6 +68,15 @@
 % Лістинги коду (якщо потрібно)
 \usepackage{listings}
 \usepackage{xcolor}
+
+% Графіка
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\counterwithin{figure}{section}
+\addto\captionsukrainian{
+    \renewcommand{\figurename}{Рисунок}
+}
+\captionsetup[figure]{labelsep=endash, justification=centering}
 
 \lstset{
     basicstyle=\ttfamily\small,
@@ -357,26 +368,27 @@ cut attack легко виявляється алгоритмами, що ана
 та геометричні властивості обличчя \cite{Atoum2017}.
 
 Для наочного порівняння властивостей описаних типів атак наведемо
-узагальнену характеристику кожного з них (Таблиця 1.1).
+узагальнену характеристику кожного з них (Таблиця \ref{tab:table_split}).
 
 \begin{table}[h!]
-    \captionsetup{singlelinecheck=false, justification=justified, skip=2pt}
-    \caption*{Таблиця 1.1 — Порівняльна характеристика типів 2D-атак}
-    \begin{tabular}{|l|c|c|c|}
-        \hline
-        \textbf{Характеристика} & \textbf{Print}  & \textbf{Replay} & \textbf{Cut} \\
-        \hline
-        Вартість здійснення     & Низька          & Низька          & Низька       \\
-        \hline
-        Складність виготовлення & Низька          & Середня         & Середня      \\
-        \hline
-        Наявність руху          & Ні              & Так             & Частково     \\
-        \hline
-        Складність виявлення    & Низька          & Висока          & Середня      \\
-        \hline
-        Основний артефакт       & Текстура паперу & Муар, пікселі   & Геометрія    \\
-        \hline
-    \end{tabular}
+	\captionsetup{singlelinecheck=false, justification=justified, skip=2pt}
+	\caption{Порівняльна характеристика типів 2D-атак}
+	\label{tab:table_split}
+	\begin{tabular}{|l|c|c|c|}
+		\hline
+		\textbf{Характеристика} & \textbf{Print}  & \textbf{Replay} & \textbf{Cut} \\
+		\hline
+		Вартість здійснення     & Низька          & Низька          & Низька       \\
+		\hline
+		Складність виготовлення & Низька          & Середня         & Середня      \\
+		\hline
+		Наявність руху          & Ні              & Так             & Частково     \\
+		\hline
+		Складність виявлення    & Низька          & Висока          & Середня      \\
+		\hline
+		Основний артефакт       & Текстура паперу & Муар, пікселі   & Геометрія    \\
+		\hline
+	\end{tabular}
 \end{table}
 
 Спільною рисою всіх трьох типів 2D-атак є відсутність тривимірної
@@ -525,7 +537,7 @@ George \& Marcel \cite{George2019}, де було запропоновано м�
 підхід на основі автоматичного пошуку архітектур (Neural Architecture
 Search, NAS) спеціально для задачі face anti-spoofing \cite{Yu2020CDCN}.
 Ключовою інновацією в цій роботі є \textit{Central Difference
-Convolution} (CDC) --- модифікована згорткова операція, що обчислює
+	Convolution} (CDC) --- модифікована згорткова операція, що обчислює
 різниці між центральним пікселем і його сусідами, підкреслюючи
 градієнтну інформацію. CDC є більш чутливою до тонких текстурних
 артефактів порівняно зі стандартними згортками і є обчислювально
@@ -681,7 +693,7 @@ EfficientNet \cite{Tan2019EfficientNet} пропонує принцип
 а загальні обчислювальні витрати масштабуються як $2^\phi$.
 
 Базовим будівельним блоком EfficientNet є \textit{Mobile Inverted
-Bottleneck Convolution} (MBConv), що складається з:
+	Bottleneck Convolution} (MBConv), що складається з:
 \begin{itemize}
 	\item $1 \times 1$ розширюючої згортки (expansion factor $e$, зазвичай $e \in \{1, 6\}$);
 	\item $3 \times 3$ або $5 \times 5$ depthwise згортки;
@@ -863,7 +875,7 @@ EER відповідає точці на ROC-кривій, де відстань
 
 %? Розділ 2
 \newpage
-\section{Практична реалізація та експериментальне дослідження}
+\section{Дослідження ефективності алгоритмів виявлення атак підміни}
 
 \subsection{Датасет Replay-Attack та підготовка даних}
 
@@ -893,54 +905,52 @@ $1024 \times 768$. Зйомки проводились у двох сценар�
 Датасет має фіксований протокол розбиття на три множини:
 тренувальну (train, 360 відео), валідаційну (devel, 360 відео)
 та тестову (test, 480 відео). Суб'єкти не перетинаються між множинами,
-що виключає витік даних (data leakage) і забезпечує коректну оцінку
+що виключає витік даних і забезпечує коректну оцінку
 узагальнюючої здатності моделей. Детальний розподіл відеосесій
 за типами наведено у Таблиці~\ref{tab:dataset_split}.
 
 \begin{table}[h!]
-	\centering
+	\captionsetup{singlelinecheck=false, justification=justified, skip=2pt}
 	\caption{Розподіл відеосесій датасету Replay-Attack за множинами}
 	\label{tab:dataset_split}
 	\begin{tabular}{|l|c|c|c|c|}
 		\hline
-		\textbf{Тип}     & \textbf{Train} & \textbf{Devel} & \textbf{Test} & \textbf{Разом} \\
+		\textbf{Тип}   & \textbf{Train} & \textbf{Devel} & \textbf{Test} & \textbf{Разом} \\
 		\hline
-		Real             & 60             & 60             & 80            & 200            \\
+		Real           & 60             & 60             & 80            & 200            \\
 		\hline
-		Print attack     & 60             & 60             & 80            & 200            \\
+		Print attack   & 60             & 60             & 80            & 200            \\
 		\hline
-		Mobile replay    & 60             & 60             & 80            & 200            \\
+		Mobile replay  & 60             & 60             & 80            & 200            \\
 		\hline
-		Highdef replay   & 60             & 60             & 80            & 200            \\
+		Highdef replay & 60             & 60             & 80            & 200            \\
 		\hline
-		Attack (fixed)   & 90             & 90             & 120           & 300            \\
+		Attack (fixed) & 90             & 90             & 120           & 300            \\
 		\hline
-		Attack (hand)    & 90             & 90             & 120           & 300            \\
+		Attack (hand)  & 90             & 90             & 120           & 300            \\
 		\hline
-		\textbf{Разом}   & \textbf{360}   & \textbf{360}   & \textbf{480}  & \textbf{1200}  \\
+		\textbf{Разом} & \textbf{360}   & \textbf{360}   & \textbf{480}  & \textbf{1200}  \\
 		\hline
 	\end{tabular}
 \end{table}
 
 Окрім основного протоколу grandtest, що включає всі типи атак,
 датасет визначає п'ять додаткових підпротоколів: print, mobile,
-highdef (фільтрація за типом атаки), fixed та hand (фільтрація
-за умовою утримання). Наявність цих підпротоколів дозволяє провести
+highdef, fixed та hand. Наявність цих підпротоколів дозволяє провести
 деталізований аналіз ефективності моделей залежно від конкретного
 типу атаки та умов зйомки.
 
 \subsubsection{Візуальний аналіз зображень датасету}
 
 Для розуміння природи задачі важливо візуально порівняти зображення
-різних класів. На Рис.~\ref{fig:dataset_examples} наведено приклади
+різних класів. На рисунку~\ref{fig:dataset_examples} наведено приклади
 зображень із тестової множини для кожного типу: реальне обличчя,
 print attack, mobile replay та highdef replay.
 
 \begin{figure}[h!]
 	\centering
 	\includegraphics[width=0.95\textwidth]{dataset_examples.png}
-	\caption{Приклади зображень із датасету Replay-Attack: порівняння
-		реальних облич та трьох типів атак для різних суб'єктів}
+	\caption{Приклади зображень із датасету Replay-Attack}
 	\label{fig:dataset_examples}
 \end{figure}
 
@@ -1040,23 +1050,23 @@ $128 \times 128$ пікселів за допомогою білінійної �
 	\label{tab:tools}
 	\begin{tabular}{|l|l|l|}
 		\hline
-		\textbf{Компонент}     & \textbf{Бібліотека}    & \textbf{Версія} \\
+		\textbf{Компонент}  & \textbf{Бібліотека} & \textbf{Версія} \\
 		\hline
-		Мова програмування     & Python                 & 3.11            \\
+		Мова програмування  & Python              & 3.11            \\
 		\hline
-		Deep learning          & PyTorch                & 2.11.0          \\
+		Deep learning       & PyTorch             & 2.11.0          \\
 		\hline
-		Комп'ютерний зір       & OpenCV (cv2)           & 4.13.0          \\
+		Комп'ютерний зір    & OpenCV (cv2)        & 4.13.0          \\
 		\hline
-		ML baseline            & scikit-learn           & 1.8.0           \\
+		ML baseline         & scikit-learn        & 1.8.0           \\
 		\hline
-		Обробка зображень      & Pillow (PIL)           & 11.0            \\
+		Обробка зображень   & Pillow (PIL)        & 11.0            \\
 		\hline
-		Числові обчислення     & NumPy                  & 2.2.0           \\
+		Числові обчислення  & NumPy               & 2.2.0           \\
 		\hline
-		Візуалізація           & Matplotlib             & 3.10.0          \\
+		Візуалізація        & Matplotlib          & 3.10.0          \\
 		\hline
-		Середовище розробки    & Jupyter Notebook        & ---             \\
+		Середовище розробки & Jupyter Notebook    & ---             \\
 		\hline
 	\end{tabular}
 \end{table}
@@ -1180,34 +1190,34 @@ Adaptive Average Pooling до розміру $1 \times 1$, шар Dropout
 	\small
 	\begin{tabular}{|c|l|c|c|}
 		\hline
-		\textbf{Блок} & \textbf{Шар}                             & \textbf{Вихід}            & \textbf{Параметрів} \\
+		\textbf{Блок}                        & \textbf{Шар}                        & \textbf{Вихід}             & \textbf{Параметрів} \\
 		\hline
-		Вхід          & ---                                      & $3 \times 128 \times 128$ & ---                 \\
+		Вхід                                 & ---                                 & $3 \times 128 \times 128$  & ---                 \\
 		\hline
-		\multirow{4}{*}{1} & Conv2d($3, 32, 3\times3$, pad=1)    & $32 \times 128 \times 128$ & 864                \\
-		              & BatchNorm2d(32) + ReLU                   & $32 \times 128 \times 128$ & 64                 \\
-		              & MaxPool2d($2\times2$)                    & $32 \times 64 \times 64$  & ---                 \\
+		\multirow{4}{*}{1}                   & Conv2d($3, 32, 3\times3$, pad=1)    & $32 \times 128 \times 128$ & 864                 \\
+		                                     & BatchNorm2d(32) + ReLU              & $32 \times 128 \times 128$ & 64                  \\
+		                                     & MaxPool2d($2\times2$)               & $32 \times 64 \times 64$   & ---                 \\
 		\hline
-		\multirow{3}{*}{2} & Conv2d($32, 64, 3\times3$, pad=1)   & $64 \times 64 \times 64$  & 18\,432             \\
-		              & BatchNorm2d(64) + ReLU                   & $64 \times 64 \times 64$  & 128                 \\
-		              & MaxPool2d($2\times2$)                    & $64 \times 32 \times 32$  & ---                 \\
+		\multirow{3}{*}{2}                   & Conv2d($32, 64, 3\times3$, pad=1)   & $64 \times 64 \times 64$   & 18\,432             \\
+		                                     & BatchNorm2d(64) + ReLU              & $64 \times 64 \times 64$   & 128                 \\
+		                                     & MaxPool2d($2\times2$)               & $64 \times 32 \times 32$   & ---                 \\
 		\hline
-		\multirow{3}{*}{3} & Conv2d($64, 128, 3\times3$, pad=1)  & $128 \times 32 \times 32$ & 73\,728             \\
-		              & BatchNorm2d(128) + ReLU                  & $128 \times 32 \times 32$ & 256                 \\
-		              & MaxPool2d($2\times2$)                    & $128 \times 16 \times 16$ & ---                 \\
+		\multirow{3}{*}{3}                   & Conv2d($64, 128, 3\times3$, pad=1)  & $128 \times 32 \times 32$  & 73\,728             \\
+		                                     & BatchNorm2d(128) + ReLU             & $128 \times 32 \times 32$  & 256                 \\
+		                                     & MaxPool2d($2\times2$)               & $128 \times 16 \times 16$  & ---                 \\
 		\hline
-		\multirow{3}{*}{4} & Conv2d($128, 256, 3\times3$, pad=1) & $256 \times 16 \times 16$ & 294\,912            \\
-		              & BatchNorm2d(256) + ReLU                  & $256 \times 16 \times 16$ & 512                 \\
-		              & MaxPool2d($2\times2$)                    & $256 \times 8 \times 8$   & ---                 \\
+		\multirow{3}{*}{4}                   & Conv2d($128, 256, 3\times3$, pad=1) & $256 \times 16 \times 16$  & 294\,912            \\
+		                                     & BatchNorm2d(256) + ReLU             & $256 \times 16 \times 16$  & 512                 \\
+		                                     & MaxPool2d($2\times2$)               & $256 \times 8 \times 8$    & ---                 \\
 		\hline
-		GAP           & AdaptiveAvgPool2d(1)                     & $256 \times 1 \times 1$   & ---                 \\
+		GAP                                  & AdaptiveAvgPool2d(1)                & $256 \times 1 \times 1$    & ---                 \\
 		\hline
-		\multirow{4}{*}{FC} & Dropout($p = 0{,}5$)               & 256                       & ---                 \\
-		              & Linear($256 \to 128$)                    & 128                       & 32\,896             \\
-		              & ReLU + Dropout($p = 0{,}25$)             & 128                       & ---                 \\
-		              & Linear($128 \to 2$)                      & 2                         & 258                 \\
+		\multirow{4}{*}{FC}                  & Dropout($p = 0{,}5$)                & 256                        & ---                 \\
+		                                     & Linear($256 \to 128$)               & 128                        & 32\,896             \\
+		                                     & ReLU + Dropout($p = 0{,}25$)        & 128                        & ---                 \\
+		                                     & Linear($128 \to 2$)                 & 2                          & 258                 \\
 		\hline
-		\multicolumn{3}{|r|}{\textbf{Разом}}                                                 & \textbf{422\,050}   \\
+		\multicolumn{3}{|r|}{\textbf{Разом}} & \textbf{422\,050}                                                                      \\
 		\hline
 	\end{tabular}
 \end{table}
@@ -1308,21 +1318,21 @@ EER на валідації. Найкращий результат отрима�
 	\label{tab:hyperparams}
 	\begin{tabular}{|l|c|c|c|}
 		\hline
-		\textbf{Параметр}        & \textbf{LBP+SVM} & \textbf{CNN scratch} & \textbf{MobileNetV2} \\
+		\textbf{Параметр} & \textbf{LBP+SVM} & \textbf{CNN scratch} & \textbf{MobileNetV2} \\
 		\hline
-		Параметрів               & ---               & 422\,050             & 2\,552\,322          \\
+		Параметрів        & ---              & 422\,050             & 2\,552\,322          \\
 		\hline
-		Вхідний розмір           & $128\times128$    & $128\times128$       & $128\times128$       \\
+		Вхідний розмір    & $128\times128$   & $128\times128$       & $128\times128$       \\
 		\hline
-		Оптимізатор              & SVM (RBF)         & Adam                 & Adam                 \\
+		Оптимізатор       & SVM (RBF)        & Adam                 & Adam                 \\
 		\hline
-		$\eta$                   & $C = 10$          & $10^{-3}$            & $10^{-3} / 10^{-5}$  \\
+		$\eta$            & $C = 10$         & $10^{-3}$            & $10^{-3} / 10^{-5}$  \\
 		\hline
-		Епохи                    & ---               & 30                   & 10 + 20              \\
+		Епохи             & ---              & 30                   & 10 + 20              \\
 		\hline
-		Batch size               & ---               & 32                   & 32                   \\
+		Batch size        & ---              & 32                   & 32                   \\
 		\hline
-		Pretrained               & Ні                & Ні                   & ImageNet             \\
+		Pretrained        & Ні               & Ні                   & ImageNet             \\
 		\hline
 	\end{tabular}
 \end{table}
@@ -1355,13 +1365,13 @@ print, mobile, highdef, fixed, hand) поріг рішення $\tau^*$ визн
 	\label{tab:grandtest}
 	\begin{tabular}{|l|c|c|c|c|}
 		\hline
-		\textbf{Модель}  & \textbf{Accuracy} & \textbf{AUC}   & \textbf{EER, \%} & \textbf{HTER, \%} \\
+		\textbf{Модель} & \textbf{Accuracy} & \textbf{AUC} & \textbf{EER, \%} & \textbf{HTER, \%} \\
 		\hline
-		LBP + SVM        & 0,9266            & 0,9857         & 7,28             & 6,90              \\
+		LBP + SVM       & 0,9266            & 0,9857       & 7,28             & 6,90              \\
 		\hline
-		CNN scratch       & 0,9455            & 0,9933         & 2,76             & 3,27              \\
+		CNN scratch     & 0,9455            & 0,9933       & 2,76             & 3,27              \\
 		\hline
-		MobileNetV2      & 0,9916            & 0,9997         & 0,13             & 0,50              \\
+		MobileNetV2     & 0,9916            & 0,9997       & 0,13             & 0,50              \\
 		\hline
 	\end{tabular}
 \end{table}
@@ -1410,15 +1420,15 @@ ROC-криві всіх трьох моделей на протоколі grandt
 		\hline
 		                  & \multicolumn{2}{c|}{\textbf{LBP+SVM}}
 		                  & \multicolumn{2}{c|}{\textbf{CNN scratch}}
-		                  & \multicolumn{2}{c|}{\textbf{MobileNetV2}}                                              \\
-		\textbf{Протокол} & EER                                       & HTER  & EER  & HTER & EER  & HTER  \\
+		                  & \multicolumn{2}{c|}{\textbf{MobileNetV2}}                                     \\
+		\textbf{Протокол} & EER                                       & HTER  & EER  & HTER & EER  & HTER \\
 		\hline
-		grandtest         & 7,28                                      & 6,90  & 2,76 & 3,27 & 0,13 & 0,50  \\
-		print             & 3,75                                      & 4,38  & 3,12 & 3,75 & 0,62 & 0,62  \\
-		mobile            & 3,47                                      & 4,08  & 0,94 & 2,23 & 0,00 & 0,00  \\
-		highdef           & 10,31                                     & 10,94 & 3,75 & 4,06 & 0,00 & 0,94  \\
-		fixed             & 6,17                                      & 6,42  & 2,27 & 3,30 & 0,00 & 0,25  \\
-		hand              & 7,75                                      & 7,38  & 3,63 & 3,25 & 0,25 & 0,75  \\
+		grandtest         & 7,28                                      & 6,90  & 2,76 & 3,27 & 0,13 & 0,50 \\
+		print             & 3,75                                      & 4,38  & 3,12 & 3,75 & 0,62 & 0,62 \\
+		mobile            & 3,47                                      & 4,08  & 0,94 & 2,23 & 0,00 & 0,00 \\
+		highdef           & 10,31                                     & 10,94 & 3,75 & 4,06 & 0,00 & 0,94 \\
+		fixed             & 6,17                                      & 6,42  & 2,27 & 3,30 & 0,00 & 0,25 \\
+		hand              & 7,75                                      & 7,38  & 3,63 & 3,25 & 0,25 & 0,75 \\
 		\hline
 	\end{tabular}
 \end{table}
@@ -1617,7 +1627,7 @@ learning став стандартним підходом для задач з �
 функція втрат тимчасово зростає (backbone починає адаптуватись),
 після чого відбувається швидка конвергенція до значно кращого
 результату. Диференціальна швидкість навчання ($\eta_{\text{backbone}}
-= 10^{-5}$ vs $\eta_{\text{head}} = 10^{-4}$) запобігає
+	= 10^{-5}$ vs $\eta_{\text{head}} = 10^{-4}$) запобігає
 «катастрофічному забуванню» (catastrophic forgetting) --- явищу,
 при якому fine-tuning із занадто великою швидкістю навчання
 знищує корисні передтреновані ваги.
@@ -1669,19 +1679,19 @@ CNN з нуля значно зменшує обидва типи помилок
 	\label{tab:literature}
 	\begin{tabular}{|l|l|c|c|}
 		\hline
-		\textbf{Метод}                              & \textbf{Джерело}                & \textbf{EER, \%} & \textbf{HTER, \%} \\
+		\textbf{Метод}                            & \textbf{Джерело}        & \textbf{EER, \%} & \textbf{HTER, \%} \\
 		\hline
-		LBP + SVM                                   & Chingovska et al., 2012         & ---              & 15,20             \\
+		LBP + SVM                                 & Chingovska et al., 2012 & ---              & 15,20             \\
 		\hline
-		LBP + SVM (наша реалізація)                 & ---                             & 7,28             & 6,90              \\
+		LBP + SVM (наша реалізація)               & ---                     & 7,28             & 6,90              \\
 		\hline
-		LBP-TOP + SVM                               & Pereira et al., 2013            & ---              & 7,60              \\
+		LBP-TOP + SVM                             & Pereira et al., 2013    & ---              & 7,60              \\
 		\hline
-		CNN-RNN + Depth + rPPG                      & Liu et al., 2018                & ---              & 0,40              \\
+		CNN-RNN + Depth + rPPG                    & Liu et al., 2018        & ---              & 0,40              \\
 		\hline
-		CNN scratch (наша реалізація)                & ---                             & 2,76             & 3,27              \\
+		CNN scratch (наша реалізація)             & ---                     & 2,76             & 3,27              \\
 		\hline
-		MobileNetV2 fine-tuning (наша реалізація)    & ---                             & 0,13             & 0,50              \\
+		MobileNetV2 fine-tuning (наша реалізація) & ---                     & 0,13             & 0,50              \\
 		\hline
 	\end{tabular}
 \end{table}
@@ -1748,52 +1758,52 @@ LBP-представлень для різних типів зображень �
 
 \begin{enumerate}
 	\item Реалізовано повний відтворюваний pipeline обробки даних для задачі
-	face anti-spoofing: від витягу кадрів із відеозаписів та кропу облич
-	до тренування і оцінювання моделей за стандартними метриками HTER,
-	EER та AUC. Pipeline забезпечує ідентичну попередню обробку для
-	всіх моделей, що є необхідною умовою коректного порівняння.
+	      face anti-spoofing: від витягу кадрів із відеозаписів та кропу облич
+	      до тренування і оцінювання моделей за стандартними метриками HTER,
+	      EER та AUC. Pipeline забезпечує ідентичну попередню обробку для
+	      всіх моделей, що є необхідною умовою коректного порівняння.
 
 	\item Класичний підхід LBP + SVM продемонстрував HTER = 6,90\%
-	на протоколі grandtest, що є значно кращим за оригінальний результат
-	Chingovska et al. (HTER = 15,2\%) завдяки використанню зваженого SVM
-	та оптимізації гіперпараметрів. Водночас модель виявилась найбільш
-	вразливою до highdef replay атак (HTER = 10,94\%), де текстурні
-	артефакти підробки є мінімальними. Візуалізація LBP-карт підтвердила,
-	що highdef replay створює текстурне представлення, практично
-	ідентичне реальному обличчю, що пояснює високий рівень помилок.
+	      на протоколі grandtest, що є значно кращим за оригінальний результат
+	      Chingovska et al. (HTER = 15,2\%) завдяки використанню зваженого SVM
+	      та оптимізації гіперпараметрів. Водночас модель виявилась найбільш
+	      вразливою до highdef replay атак (HTER = 10,94\%), де текстурні
+	      артефакти підробки є мінімальними. Візуалізація LBP-карт підтвердила,
+	      що highdef replay створює текстурне представлення, практично
+	      ідентичне реальному обличчю, що пояснює високий рівень помилок.
 
 	\item CNN з нуля (422\,050 параметрів) досягла HTER = 3,27\%, що вдвічі
-	краще за LBP + SVM. Цей результат свідчить про здатність навіть
-	нескладної чотириблочної згорткової мережі автоматично виявляти
-	дискримінативні ознаки, які перевершують вручну сконструйовані
-	дескриптори. Важливим спостереженням є те, що CNN з нуля суттєво
-	зменшила розрив у якості між різними типами атак (HTER від 2,23\%
-	до 4,06\%), демонструючи більш рівномірну ефективність.
+	      краще за LBP + SVM. Цей результат свідчить про здатність навіть
+	      нескладної чотириблочної згорткової мережі автоматично виявляти
+	      дискримінативні ознаки, які перевершують вручну сконструйовані
+	      дескриптори. Важливим спостереженням є те, що CNN з нуля суттєво
+	      зменшила розрив у якості між різними типами атак (HTER від 2,23\%
+	      до 4,06\%), демонструючи більш рівномірну ефективність.
 
 	\item MobileNetV2 з transfer learning показала найкращий результат ---
-	HTER = 0,50\% на grandtest та HTER = 0,00\% на підпротоколі mobile
-	replay. Двофазна стратегія тренування з диференціальними швидкостями
-	навчання ($\eta_{\text{backbone}} = 10^{-5}$, $\eta_{\text{head}} = 10^{-4}$)
-	забезпечила ефективну адаптацію передтренованих ваг до специфіки
-	задачі без «катастрофічного забування». Результат є порівнянним
-	із сучасними методами з допоміжним наглядом (Liu et al., 2018:
-	HTER = 0,40\%), незважаючи на значно простішу архітектуру.
+	      HTER = 0,50\% на grandtest та HTER = 0,00\% на підпротоколі mobile
+	      replay. Двофазна стратегія тренування з диференціальними швидкостями
+	      навчання ($\eta_{\text{backbone}} = 10^{-5}$, $\eta_{\text{head}} = 10^{-4}$)
+	      забезпечила ефективну адаптацію передтренованих ваг до специфіки
+	      задачі без «катастрофічного забування». Результат є порівнянним
+	      із сучасними методами з допоміжним наглядом (Liu et al., 2018:
+	      HTER = 0,40\%), незважаючи на значно простішу архітектуру.
 
 	\item Порівняльний аналіз за шістьма підпротоколами датасету
-	Replay-Attack виявив чіткі закономірності: highdef replay є
-	найскладнішим типом атаки для класичних методів, тоді як глибокі
-	моделі ефективно виявляють усі типи 2D-атак із HTER $\leq$ 4\%
-	(CNN scratch) та $\leq$ 0,94\% (MobileNetV2). Умова hand-held
-	є дещо складнішою за fixed support для LBP + SVM, але практично
-	не впливає на якість глибоких моделей.
+	      Replay-Attack виявив чіткі закономірності: highdef replay є
+	      найскладнішим типом атаки для класичних методів, тоді як глибокі
+	      моделі ефективно виявляють усі типи 2D-атак із HTER $\leq$ 4\%
+	      (CNN scratch) та $\leq$ 0,94\% (MobileNetV2). Умова hand-held
+	      є дещо складнішою за fixed support для LBP + SVM, але практично
+	      не впливає на якість глибоких моделей.
 
 	\item Отримані результати підтверджують загальну тенденцію у сфері
-	face anti-spoofing: підходи на основі transfer learning суттєво
-	перевершують як класичні методи, так і CNN, навчені з нуля.
-	Різниця в HTER між CNN scratch та MobileNetV2 (3,27\% vs 0,50\%)
-	є більшою, ніж різниця між LBP + SVM та CNN scratch
-	(6,90\% vs 3,27\%), що підкреслює визначальну роль якості
-	передтренованих ознак у досягненні високої точності класифікації.
+	      face anti-spoofing: підходи на основі transfer learning суттєво
+	      перевершують як класичні методи, так і CNN, навчені з нуля.
+	      Різниця в HTER між CNN scratch та MobileNetV2 (3,27\% vs 0,50\%)
+	      є більшою, ніж різниця між LBP + SVM та CNN scratch
+	      (6,90\% vs 3,27\%), що підкреслює визначальну роль якості
+	      передтренованих ознак у досягненні високої точності класифікації.
 \end{enumerate}
 
 \textbf{Подальші напрямки дослідження.}
