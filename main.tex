@@ -937,7 +937,7 @@ highdef, fixed та hand. Наявність цих підпротоколів �
 зображень із тестової множини для кожного типу: реальне обличчя,
 print attack, mobile replay та highdef replay.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.95\textwidth]{dataset_examples.png}
 	\caption{Приклади зображень із датасету Replay-Attack}
@@ -996,9 +996,9 @@ print attack, mobile replay та highdef replay.
 $128 \times 128$ пікселів за допомогою білінійної інтерполяції.
 Приклади отриманих кропів наведено на Рис.~\ref{fig:preprocessing_examples}.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
-	\includegraphics[width=0.85\textwidth]{preprocessing_examples.png}
+	\includegraphics[width=0.90\textwidth]{preprocessing_examples.png}
 	\caption{Приклади кропів облич після попередньої обробки ($128 \times 128$):
 		верхній ряд --- real, нижній --- attack}
 	\label{fig:preprocessing_examples}
@@ -1016,7 +1016,7 @@ $128 \times 128$ пікселів за допомогою білінійної �
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.7\textwidth]{class_distribution.png}
+	\includegraphics[width=0.90\textwidth]{class_distribution.png}
 	\caption{Розподіл класів за множинами датасету}
 	\label{fig:class_distribution}
 \end{figure}
@@ -1096,7 +1096,7 @@ non-uniform патернів.
 з плавними градієнтами, тоді як карта print-атаки демонструє
 характерні артефакти друку та більш однорідну текстуру.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.95\textwidth]{lbp_visualization.png}
 	\caption{Візуалізація LBP}
@@ -1110,9 +1110,9 @@ non-uniform патернів.
 характерні піки на певних uniform-патернах, що відповідають
 повторюваним текстурам паперового носія.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
-	\includegraphics[width=0.75\textwidth]{lbp_histograms.png}
+	\includegraphics[width=0.95\textwidth]{lbp_histograms.png}
 	\caption{Порівняння LBP-гістограм}
 	\label{fig:lbp_histograms}
 \end{figure}
@@ -1361,21 +1361,23 @@ ROC-криві всіх трьох моделей на протоколі grandt
 найближче до лівого верхнього кута графіка, що візуально підтверджує
 найвищу якість класифікації.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
-	\begin{minipage}{0.32\textwidth}
+	\begin{minipage}{0.48\textwidth}
 		\centering
 		\includegraphics[width=\textwidth]{lbp_svm_roc.png}
-	\end{minipage}
-	\begin{minipage}{0.32\textwidth}
+	\end{minipage}\hfill
+	\begin{minipage}{0.48\textwidth}
 		\centering
 		\includegraphics[width=\textwidth]{cnn_scratch_roc.png}
 	\end{minipage}
-	\begin{minipage}{0.32\textwidth}
+
+	\vspace{0.5em}
+	\begin{minipage}{0.48\textwidth}
 		\centering
 		\includegraphics[width=\textwidth]{mobilenet_roc.png}
 	\end{minipage}
-	\caption{ROC-криві: LBP+SVM (ліворуч), CNN scratch (центр), MobileNetV2 (праворуч)}
+	\caption{ROC-криві: LBP+SVM (зверху ліворуч), CNN (зверху праворуч), MobileNetV2 (знизу)}
 	\label{fig:roc_comparison}
 \end{figure}
 
@@ -1409,9 +1411,9 @@ ROC-криві всіх трьох моделей на протоколі grandt
 Теплову карту HTER за всіма моделями і протоколами наведено
 на Рис.~\ref{fig:hter_heatmap}.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
-	\includegraphics[width=0.75\textwidth]{hter_heatmap.png}
+	\includegraphics[width=0.95\textwidth]{hter_heatmap.png}
 	\caption{Теплова карта HTER (\%) за моделями та підпротоколами}
 	\label{fig:hter_heatmap}
 \end{figure}
@@ -1425,9 +1427,9 @@ MobileNetV2 з transfer learning. Кожен крок підвищення ск�
 моделі (ручні ознаки $\to$ автоматичні ознаки $\to$ передтреновані
 ознаки) приносить суттєве покращення результатів.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
-	\includegraphics[width=0.7\textwidth]{comparison_bar.png}
+	\includegraphics[width=0.95\textwidth]{comparison_bar.png}
 	\caption{Порівняння AUC та EER на протоколі grandtest}
 	\label{fig:comparison_bar}
 \end{figure}
@@ -1448,7 +1450,7 @@ replay (HTER = 10,94\%), тоді як print та mobile атаки виявля
 з Рис.~\ref{fig:lbp_visualization}), що пояснює високий рівень
 помилок LBP + SVM саме на цьому типі атаки.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.85\textwidth]{highdef_analysis.png}
 	\caption{Highdef replay атаки та їх LBP-карти}
@@ -1467,9 +1469,9 @@ $\leq$ 0,94\% на всіх підпротоколах, що демонстру�
 Теплову карту EER за всіма моделями і протоколами наведено
 на Рис.~\ref{fig:eer_heatmap}.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
-	\includegraphics[width=0.75\textwidth]{eer_heatmap.png}
+	\includegraphics[width=0.95\textwidth]{eer_heatmap.png}
 	\caption{Теплова карта EER (\%) за моделями та підпротоколами}
 	\label{fig:eer_heatmap}
 \end{figure}
@@ -1482,7 +1484,7 @@ Print-атаки є найпростішими для виявлення тек�
 структурна відмінність є достатньо вираженою для надійного
 розрізнення навіть простим SVM-класифікатором (HTER = 4,38\%).
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.85\textwidth]{real_vs_print_lbp.png}
 	\caption{Print attack vs Real}
@@ -1503,9 +1505,9 @@ Print-атаки є найпростішими для виявлення тек�
 рівні помилок ця відмінність може бути зумовлена статистичною
 флуктуацією.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
-	\includegraphics[width=0.65\textwidth]{fixed_vs_hand.png}
+	\includegraphics[width=0.95\textwidth]{fixed_vs_hand.png}
 	\caption{Порівняння результатів для fixed та hand умов}
 	\label{fig:fixed_vs_hand}
 \end{figure}
@@ -1521,7 +1523,7 @@ Print-атаки є найпростішими для виявлення тек�
 виявляють навіть highdef атаки, що підтверджує перевагу автоматично
 навчених ознак над ручними дескрипторами.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.95\textwidth]{classification_examples.png}
 	\caption{Приклади класифікації}
@@ -1575,9 +1577,9 @@ learning став стандартним підходом для задач з �
 ефективної регуляризації (Dropout, weight decay) та обмеженої
 складності архітектури.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
-	\includegraphics[width=0.75\textwidth]{cnn_scratch_training.png}
+	\includegraphics[width=0.95\textwidth]{cnn_scratch_training.png}
 	\caption{Криві тренування CNN з нуля: втрати, точність та EER на валідації}
 	\label{fig:training_cnn}
 \end{figure}
@@ -1595,9 +1597,9 @@ learning став стандартним підходом для задач з �
 при якому fine-tuning із занадто великою швидкістю навчання
 знищує корисні передтреновані ваги.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
-	\includegraphics[width=0.75\textwidth]{mobilenet_training.png}
+	\includegraphics[width=0.95\textwidth]{mobilenet_training.png}
 	\caption{Криві тренування MobileNetV2}
 	\label{fig:training_mobilenet}
 \end{figure}
@@ -1613,17 +1615,19 @@ CNN з нуля значно зменшує обидва типи помилок
 допускає лише поодинокі помилкові класифікації (HTER = 0,50\%),
 що на тестовій множині з 480 відео означає менше 5 помилкових рішень.
 
-\begin{figure}[h!]
+\begin{figure}[H]
 	\centering
-	\begin{minipage}{0.32\textwidth}
+	\begin{minipage}{0.48\textwidth}
 		\centering
 		\includegraphics[width=\textwidth]{lbp_svm_cm.png}
-	\end{minipage}
-	\begin{minipage}{0.32\textwidth}
+	\end{minipage}\hfill
+	\begin{minipage}{0.48\textwidth}
 		\centering
 		\includegraphics[width=\textwidth]{cnn_scratch_cm.png}
 	\end{minipage}
-	\begin{minipage}{0.32\textwidth}
+
+	\vspace{0.5em}
+	\begin{minipage}{0.48\textwidth}
 		\centering
 		\includegraphics[width=\textwidth]{mobilenet_cm.png}
 	\end{minipage}
