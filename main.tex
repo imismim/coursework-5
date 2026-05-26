@@ -568,44 +568,44 @@ Difference Convolutional Networks), що стала одним з найбіль
 
 \textbf{Операція дискретної згортки.}
 Для двовимірного зображення $\mathbf{X} \in \mathbb{R}^{H \times W}$ та ядра фільтра $\mathbf{K} \in \mathbb{R}^{k \times k}$ вихідна карта ознак $\mathbf{Y}$ обчислюється як:
-\begin{equation}
+\begin{equation*}
 	\mathbf{Y}[i, j] = \sum_{m=0}^{k-1} \sum_{n=0}^{k-1} \mathbf{X}[i \cdot s + m,\; j \cdot s + n] \cdot \mathbf{K}[m, n] + b,
-\end{equation}
+\end{equation*}
 де $s$ --- крок (stride), $b$ --- зміщення (bias). У випадку багатоканального вхідного тензора $\mathbf{X} \in \mathbb{R}^{C_{in} \times H \times W}$ та $N$ фільтрів $\mathbf{K} \in \mathbb{R}^{N \times C_{in} \times k \times k}$ результуюча карта ознак має розмірність $\mathbb{R}^{N \times H' \times W'}$.
 
 Загальна кількість операцій множення-накопичення (MAC) для одного
 шару стандартної згортки:
-\begin{equation}
+\begin{equation*}
 	\text{MAC}_{\text{std}} = k^2 \cdot C_{in} \cdot C_{out} \cdot H' \cdot W',
-\end{equation}
+\end{equation*}
 де $H', W'$ --- просторові розміри вихідної карти ознак. Ця квадратична залежність від розміру ядра визначає основний обчислювальний тягар глибоких CNN.
 
 Після кожного згорткового шару застосовується функція нелінійної
 активації. Найбільш поширеною є Rectified Linear Unit (ReLU):
-\begin{equation}
+\begin{equation*}
 	\text{ReLU}(x) = \max(0, x).
-\end{equation}
+\end{equation*}
 Функція ReLU вирішує проблему затухання градієнтів у глибоких мережах
 і є обчислювально ефективною. Модифікація ReLU6, що використовується
 в легковагових архітектурах:
-\begin{equation}
+\begin{equation*}
 	\text{ReLU6}(x) = \min(\max(0, x),\; 6),
-\end{equation}
+\end{equation*}
 обмежує максимальне значення активації, що підвищує стабільність
 при квантизації для мобільних пристроїв \cite{Howard2017MobileNets}.
 
 Шари максимального пулінгу (Max Pooling) зменшують просторову
 розмірність карт ознак, зберігаючи найбільш виражені активації
 у кожному вікні розміром $p \times p$:
-\begin{equation}
+\begin{equation*}
 	\mathbf{Y}[i, j] = \max_{0 \leq m, n < p} \mathbf{X}[i \cdot p + m,\; j \cdot p + n].
-\end{equation}
+\end{equation*}
 Batch Normalization нормалізує активації кожного мінібатчу, що
 прискорює навчання і знижує чутливість до ініціалізації ваг:
-\begin{equation}
+\begin{equation*}
 	\hat{x}^{(k)} = \frac{x^{(k)} - \mu_{\mathcal{B}}^{(k)}}{\sqrt{(\sigma_{\mathcal{B}}^{(k)})^2 + \varepsilon}}, \quad
 	y^{(k)} = \gamma^{(k)} \hat{x}^{(k)} + \beta^{(k)},
-\end{equation}
+\end{equation*}
 де $\mu_{\mathcal{B}}^{(k)}$ та $\sigma_{\mathcal{B}}^{(k)}$ --- середнє та стандартне відхилення по мінібатчу, $\gamma^{(k)}$ та $\beta^{(k)}$ --- параметри масштабування та зміщення, що навчаються \cite{IoffeS2015}.
 
 Навчання CNN з нуля вимагає значних обсягів розмічених даних та
@@ -620,9 +620,9 @@ Batch Normalization нормалізує активації кожного мі�
 	\item Проводиться тонке налаштування (fine-tuning): або лише нового шару (feature extraction), або всієї мережі з малою швидкістю навчання $\eta_{\text{fine}} \ll \eta_{\text{scratch}}$.
 \end{enumerate}
 Цільова функція для бінарної класифікації --- Binary Cross-Entropy (BCE):
-\begin{equation}
+\begin{equation*}
 	\mathcal{L}_{\text{BCE}} = -\frac{1}{N} \sum_{i=1}^{N} \left[ y_i \log \hat{p}_i + (1 - y_i) \log(1 - \hat{p}_i) \right],
-\end{equation}
+\end{equation*}
 де $y_i \in \{0, 1\}$ --- справжня мітка ($1$ --- жива особа, $0$ --- підробка), $\hat{p}_i$ --- прогнозована ймовірність класу «жива особа».
 
 Ефективність transfer learning у задачах face anti-spoofing
@@ -640,26 +640,26 @@ MobileNetV3 \cite{Howard2019MobileNetV3} є легковажною архіте�
 і вбудованих пристроях. Ключовими інноваціями є:
 
 \textit{Depthwise Separable Convolution (DSC).} Стандартна згортка факторизується на два послідовних шари: depthwise (обробка кожного каналу окремим фільтром) та pointwise ($1 \times 1$ згортка для комбінування каналів). Обчислювальна вартість DSC:
-\begin{equation}
+\begin{equation*}
 	\text{MAC}_{\text{DSC}} = k^2 \cdot C_{in} \cdot H' W' + C_{in} \cdot C_{out} \cdot H' W',
-\end{equation}
+\end{equation*}
 що дає співвідношення до стандартної згортки:
-\begin{equation}
+\begin{equation*}
 	\frac{\text{MAC}_{\text{DSC}}}{\text{MAC}_{\text{std}}} = \frac{1}{C_{out}} + \frac{1}{k^2}.
-\end{equation}
+\end{equation*}
 Для $k=3$ та типового $C_{out}=64$ зменшення становить приблизно
 8--9 разів при незначній втраті точності.
 
 \textit{Hard-Swish активація.} MobileNetV3 замінює стандартний Swish $x \cdot \sigma(x)$ на апроксимацію, ефективну для фіксованої точки:
-\begin{equation}
+\begin{equation*}
 	h\text{-swish}(x) = x \cdot \frac{\text{ReLU6}(x + 3)}{6}.
-\end{equation}
+\end{equation*}
 
 \textit{Squeeze-and-Excitation (SE) блоки.} Механізм уваги по каналах: глобальне усереднення карти ознак ($\mathbf{z} \in \mathbb{R}^{C}$), подальше навчання масштабуючих коефіцієнтів $\mathbf{s} \in (0,1)^{C}$:
-\begin{equation}
+\begin{equation*}
 	\mathbf{s} = \sigma\!\left(\mathbf{W}_2\, \delta\!\left(\mathbf{W}_1 \mathbf{z}\right)\right), \quad
 	\tilde{\mathbf{x}}_c = s_c \cdot \mathbf{x}_c,
-\end{equation}
+\end{equation*}
 де $\delta$ --- ReLU, $\sigma$ --- сигмоїда. SE дозволяє мережі
 вибірково підсилювати інформативні канали, що особливо корисно
 при аналізі тонких текстурних артефактів підробки.
@@ -673,13 +673,13 @@ EfficientNet \cite{Tan2019EfficientNet} пропонує принцип
 \textit{compound scaling} --- систематичного масштабування ширини ($w$),
 глибини ($d$) і роздільної здатності ($r$) мережі одночасно
 за єдиним коефіцієнтом $\phi$:
-\begin{equation}
+\begin{equation*}
 	d = \alpha^\phi, \quad w = \beta^\phi, \quad r = \gamma^\phi,
-\end{equation}
+\end{equation*}
 за умови:
-\begin{equation}
+\begin{equation*}
 	\alpha \cdot \beta^2 \cdot \gamma^2 \approx 2, \quad \alpha \geq 1,\; \beta \geq 1,\; \gamma \geq 1,
-\end{equation}
+\end{equation*}
 де $\alpha, \beta, \gamma$ визначаються NAS-пошуком на базовій моделі (EfficientNet-B0, $\phi = 1$).
 Ця умова забезпечує лінійне зростання FLOP з коефіцієнтом $\phi$,
 а загальні обчислювальні витрати масштабуються як $2^\phi$.
@@ -724,17 +724,17 @@ Global Average Pooling (GAP) та два повнозв'язних шари з D
 ($p = 0.5$) між ними.
 
 Global Average Pooling перетворює карту ознак $\mathbf{F} \in \mathbb{R}^{C \times H \times W}$ на вектор $\mathbf{g} \in \mathbb{R}^C$:
-\begin{equation}
+\begin{equation*}
 	g_c = \frac{1}{H \cdot W} \sum_{i=1}^{H} \sum_{j=1}^{W} \mathbf{F}[c, i, j].
-\end{equation}
+\end{equation*}
 Перевагою GAP над стандартним flatten є відсутність прив'язки до
 конкретного вхідного розміру і значно менша кількість параметрів
 у класифікаційній голові.
 
 Dropout при тренуванні з ймовірністю $p$ обнуляє нейрони:
-\begin{equation}
+\begin{equation*}
 	\tilde{h}_i = h_i \cdot \text{Bernoulli}(1 - p),
-\end{equation}
+\end{equation*}
 що рівноцінно усередненню ансамблю з $2^n$ мереж різних архітектур
 і є ефективним регуляризатором при обмеженому обсязі датасету.
 
@@ -804,24 +804,24 @@ $s \geq \tau$, і до класу «підробка» ($\hat{y} = 0$) інак�
 
 \begin{itemize}
 	\item \textbf{False Acceptance Rate (FAR)} --- частка атак, хибно прийнятих за справжні:
-	      \begin{equation}
+	      \begin{equation*}
 		      \text{FAR}(\tau) = \frac{\text{FP}(\tau)}{\text{FP}(\tau) + \text{TN}(\tau)},
-	      \end{equation}
+	      \end{equation*}
 	\item \textbf{False Rejection Rate (FRR)} --- частка справжніх пред'явлень, хибно відхилених:
-	      \begin{equation}
+	      \begin{equation*}
 		      \text{FRR}(\tau) = \frac{\text{FN}(\tau)}{\text{FN}(\tau) + \text{TP}(\tau)}.
-	      \end{equation}
+	      \end{equation*}
 \end{itemize}
 
 Основна підсумкова метрика протоколу Replay-Attack. Поріг $\tau^*$
 визначається на dev-множині як мінімум:
-\begin{equation}
+\begin{equation*}
 	\tau^* = \arg\min_\tau \left| \text{FAR}_{\text{dev}}(\tau) - \text{FRR}_{\text{dev}}(\tau) \right|,
-\end{equation}
+\end{equation*}
 після чого HTER обчислюється на тестовій множині при фіксованому $\tau^*$:
-\begin{equation}
+\begin{equation*}
 	\text{HTER} = \frac{\text{FAR}_{\text{test}}(\tau^*) + \text{FRR}_{\text{test}}(\tau^*)}{2}.
-\end{equation}
+\end{equation*}
 HTER = 0\% означає ідеальний класифікатор; HTER = 50\% відповідає
 випадковому вгадуванню. Саме ця метрика дозволяє коректно порівнювати
 методи з літератури, де поріг підбирається на валідації, а результат
@@ -830,9 +830,9 @@ HTER = 0\% означає ідеальний класифікатор; HTER = 50
 \textbf{Equal Error Rate (EER).}
 EER визначається як значення частки помилок у точці перетину FAR
 і FRR при варіюванні порогу $\tau$:
-\begin{equation}
+\begin{equation*}
 	\text{EER} : \quad \text{FAR}(\tau_{\text{EER}}) = \text{FRR}(\tau_{\text{EER}}).
-\end{equation}
+\end{equation*}
 На відміну від HTER, EER є порогонезалежною метрикою і характеризує
 властивості класифікатора загалом. Менший EER свідчить про кращу
 роздільну здатність моделі. EER широко використовується в
@@ -842,14 +842,14 @@ biometrics-літературі і дозволяє проводити порі�
 Receiver Operating Characteristic (ROC) крива візуалізує компроміс
 між True Positive Rate (TPR = 1 -- FRR) і False Positive Rate (FPR = FAR)
 при всіх значеннях порогу $\tau \in [0, 1]$:
-\begin{equation}
+\begin{equation*}
 	\text{ROC} = \left\{ \bigl( \text{FAR}(\tau),\; 1 - \text{FRR}(\tau) \bigr) \;\middle|\; \tau \in [0, 1] \right\}.
-\end{equation}
+\end{equation*}
 Площа під ROC-кривою (Area Under Curve, AUC) є єдиним скалярним
 показником якості класифікатора незалежно від порогу:
-\begin{equation}
+\begin{equation*}
 	\text{AUC} = \int_0^1 \text{TPR}\!\left(\text{FAR}^{-1}(t)\right) \, dt \in [0, 1].
-\end{equation}
+\end{equation*}
 Ідеальний класифікатор має AUC = 1, випадковий --- AUC = 0.5.
 EER відповідає точці на ROC-кривій, де відстань від діагоналі
 є мінімальною.
@@ -1077,10 +1077,10 @@ $128 \times 128$ пікселів за допомогою білінійної �
 $(x_c, y_c)$ визначалися значення яскравості $P$ рівномірно
 розташованих сусідів на колі радіуса $R$, і формувався бінарний код
 шляхом порівняння кожного сусіда з центральним пікселем:
-\begin{equation}
+\begin{equation*}
 	\text{LBP}_{P,R}(x_c, y_c) = \sum_{p=0}^{P-1} s(g_p - g_c) \cdot 2^p, \quad
 	s(x) = \begin{cases} 1, & x \geq 0 \\ 0, & x < 0 \end{cases},
-\end{equation}
+\end{equation*}
 де $g_c$ --- яскравість центрального пікселя, $g_p$ --- яскравість
 $p$-го сусіда. Патерн вважався uniform, якщо кількість бітових
 переходів (0$\to$1 або 1$\to$0) у кільцевому бінарному коді
@@ -1120,9 +1120,9 @@ non-uniform патернів.
 Як класифікатор використано SVM з ядром RBF (Radial Basis Function).
 RBF-ядро обчислює відстань між точками у нескінченновимірному
 просторі ознак:
-\begin{equation}
+\begin{equation*}
 	K(\mathbf{x}_i, \mathbf{x}_j) = \exp\!\left(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2\right),
-\end{equation}
+\end{equation*}
 де $\gamma = \text{scale} = 1 / (n_{\text{features}} \cdot \text{Var}(\mathbf{X}))$
 визначається автоматично. Параметр регуляризації $C = 10{,}0$ контролює
 баланс між шириною розділювальної смуги та кількістю допущених
